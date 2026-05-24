@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+        <title>Financial agent</title>
+        <meta
+            name="description"
+            content="Financial agent | Ask everything related to the finance."
+        />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content="Fingent" />
+        <meta
+            property="og:description"
+            content="Financial agent | Ask everything related to the finance."
+        />
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/icon?family=Material+Icons"
+        />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+            rel="stylesheet"
+        />
+        <link href="{{ url_for('static', filename='index.css') }}" rel="stylesheet" />
+        <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    </head>
+    <body>
+        <div class="ui" id="ui-layout" data-sessionid="{{ current_session }}">
+            <div class="sidebar">
+                <div class="sidebar-header">
+                    <span>FinGent</span>
+                    <span
+                        class="material-symbols-outlined icon-btn close-btn"
+                        onclick="toggleSidebar()"
+                        >left_panel_close</span
+                    >
+                    <span
+                        class="material-symbols-outlined icon-btn open-btn"
+                        onclick="toggleSidebar()"
+                        >left_panel_open</span
+                    >
+                </div>
+
+                <button
+                    class="new-chat-btn"
+                    onclick="window.location.href = '/newchat'"
+                >
+                    <span class="material-symbols-outlined">add</span>
+                    <span class="new-chat-text">New Chat</span>
+                </button>
+
+                <div class="chat-history">
+                    <div class="history-title">Conversations</div>
+
+                    {% if all_sessions %} {% for session in all_sessions %}
+
+                    <a
+                        href="/chat/{{ session }}"
+                        class="history-item {% if session == current_session %}active{% endif %}"
+                        style="text-decoration: none; color: #fff"
+                    >
+                        <span class="item-text">{{ session }}</span>
+
+                        <span
+                            class="material-symbols-outlined delete-btn"
+                            onclick="event.preventDefault(); event.stopPropagation(); deleteChat('{{ session }}')"
+                            >delete</span
+                        >
+                    </a>
+
+                    {% endfor %} {% else %}
+                    <span class="startchatmsg" style="color: white; text-wrap: wrap;">There are no conversations, start a new chat.</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="main">
+                <div class="main-header">
+                    <a href="/fingent">Fingent</a>
+                    <a href="/profile"><img src="{{ url_for('static', filename='user.png') }}" height="30" width="30"></a>
+                </div>
+                <div class="container">
+                    <div class="chat-container">
+                        {% if messages %} {% for msg in messages %} {% if
+                        msg.role == 'user' %}
+                        <div class="user-message">{{ msg.content }}</div>
+                        {% elif msg.role == 'ai' %}
+                        <div class="ai-message-wrapper">
+                            <div class="ai-avatar">
+                                <img
+                                    src="{{ url_for('static', filename='avatar.png') }}"
+                                    width="30"
+                                    height="30"
+                                    alt="AI Avatar"
+                                />
+                            </div>
+                            <div class="ai-message markdown-body">
+                                {{ msg.content | safe }}
+                            </div>
+                        </div>
+                        {% endif %} {%endfor%} {% endif %}
+                    </div>
+                    <div class="chat-input">
+                        {% if cur_sess_mssg_length or cur_sess_mssg_length == 0 %}
+                        {% if cur_sess_mssg_length <= 100 %}
+                        <form action="/sendmessage" id="chat-form">
+                            <textarea
+                                id="chat-box"
+                                rows="1"
+                                placeholder="Ask Fingent..."
+                                maxlength="500"
+                            ></textarea>
+                            <button type="submit" class="send-btn">
+                                <span class="material-symbols-outlined"
+                                    >send</span
+                                >
+                            </button>
+                        </form>
+                        {% else %}
+                        <p class="limit-info">You exhausted current session message length, please start a new chat.</p>
+                        {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script src="{{ url_for('static', filename='index.js') }}"></script>
+    </body>
+</html>
